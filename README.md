@@ -23,12 +23,12 @@ Ogni funzione si accende e si spegne da ✨ → **Personalizza**.
 
 ### Con il DMG
 
-1. Crea `NotchVivo-<versione>.dmg` come spiegato in [Creare il DMG](#creare-il-dmg), oppure usa quello che ti ha passato chi l'ha creato, e aprilo.
+1. Scarica `NotchVivo-<versione>.dmg` dalla pagina [Releases](https://github.com/IlBeps/NotchVivo/releases/latest) e aprilo.
 2. Trascina **NotchVivo** su **Applications**, poi espelli il disco.
-3. Apri NotchVivo da Applicazioni. Se il DMG arriva da un altro Mac o da internet, la prima volta macOS la blocca, perché l'app non è firmata con un certificato Apple a pagamento: chiudi l'avviso senza spostarla nel Cestino.
-4. Se è stata bloccata, vai in **Impostazioni di Sistema → Privacy e sicurezza**, scorri fino a "Sicurezza" e clicca **Apri comunque** accanto a NotchVivo. Conferma con la password o Touch ID.
+3. Apri NotchVivo da Applicazioni. La prima volta macOS la blocca, perché l'app non è firmata con un certificato Apple a pagamento: chiudi l'avviso senza spostarla nel Cestino.
+4. Vai in **Impostazioni di Sistema → Privacy e sicurezza**, scorri fino a "Sicurezza" e clicca **Apri comunque** accanto a NotchVivo. Conferma con la password o Touch ID.
 
-Il passaggio 4 può servire di nuovo dopo ogni aggiornamento. Fallo solo se ti fidi di chi ti ha dato il DMG.
+Il passaggio 4 può servire di nuovo dopo ogni aggiornamento. Fallo solo se il DMG arriva dalla pagina Releases di questo progetto.
 
 Per aggiornare: ✨ → **Esci da NotchVivo**, poi ripeti i passaggi e scegli **Sostituisci**. Se un permesso risulta attivo ma non funziona, esci dall'app, azzera i permessi con questo comando e riaprila:
 
