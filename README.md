@@ -17,11 +17,9 @@ Ogni funzione si accende e si spegne da ✨ → **Personalizza**.
 ## Cosa serve
 
 - macOS 14.2 o successivo, su MacBook Air (M2 o successivi) o MacBook Pro 14"/16" (2021 o successivi) con il notch. Provata su MacBook Air M4.
-- solo per compilarla da sé: gli strumenti da riga di comando di Apple (se mancano, `installa.sh` ne propone l'installazione)
+- solo per creare il DMG da sé: gli strumenti da riga di comando di Apple (`xcode-select --install`)
 
 ## Installazione
-
-### Con il DMG
 
 1. Scarica `NotchVivo-<versione>.dmg` dalla pagina [Releases](https://github.com/IlBeps/NotchVivo/releases/latest) e aprilo.
 2. Trascina **NotchVivo** su **Applications**, poi espelli il disco.
@@ -36,28 +34,18 @@ Per aggiornare: ✨ → **Esci da NotchVivo**, poi ripeti i passaggi e scegli **
 tccutil reset All it.notchvivo.app
 ```
 
-### Compilandola da sé
+### Creare il DMG da sé
 
 ```
 git clone https://github.com/IlBeps/NotchVivo.git
-zsh NotchVivo/installa.sh
+zsh NotchVivo/crea-dmg.sh
 ```
 
-Lo script compila l'app sul tuo Mac, la mette in `~/Applications` e la avvia. Per aggiornare: `git pull`, poi di nuovo lo script.
-
-Usa un metodo solo: il DMG installa in `/Applications`, lo script in `~/Applications`. Prima di passare dall'uno all'altro, esci dall'app e cestina la copia vecchia.
-
-### Creare il DMG
-
-```
-zsh crea-dmg.sh
-```
-
-Crea `NotchVivo-<versione>.dmg` nella cartella del progetto, per Mac Apple e Intel, senza installare nulla. Sui Mac Intel non è mai stata provata.
+Lo script compila l'app per Mac Apple e Intel e crea `NotchVivo-<versione>.dmg` nella cartella del progetto, senza installare nulla. Sui Mac Intel non è mai stata provata.
 
 ### Rimuoverla
 
-✨ → **Esci da NotchVivo**, poi cestina `NotchVivo.app` (in `/Applications` o `~/Applications`) e la cartella `~/Library/Application Support/NotchVivo`.
+✨ → **Esci da NotchVivo**, poi cestina `NotchVivo.app` da `/Applications` e la cartella `~/Library/Application Support/NotchVivo`.
 
 ## Permessi
 
