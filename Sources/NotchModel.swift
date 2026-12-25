@@ -43,7 +43,7 @@ struct Notice: Equatable {
     var detail: String?
     var color: Color
     /// Cosa succede cliccandoci sopra.
-    enum Action: Equatable { case none, calendar, downloads }
+    enum Action: Equatable { case none, calendar, downloads, update }
     var action = Action.none
 }
 
@@ -218,6 +218,7 @@ final class NotchModel: ObservableObject {
     var onPlayingChange: (Bool) -> Void = { _ in }
     var onLyricsToggle: () -> Void = {}
     var onCountdownEnd: () -> Void = {}
+    var onUpdate: () -> Void = {}
 
     // MARK: Forma
 

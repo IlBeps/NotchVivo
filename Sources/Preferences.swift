@@ -12,6 +12,7 @@ final class Preferences: ObservableObject {
         case calendar, downloads, sensors
         case chargeWave, chargeBanner, chargeOnLock, batteryPulse
         case darkness, haptic
+        case updates
 
         var id: String { rawValue }
 
@@ -35,6 +36,7 @@ final class Preferences: ObservableObject {
             case .batteryPulse: return "Impulso della batteria"
             case .darkness: return "Aspira il buio"
             case .haptic: return "Vibrazione del trackpad"
+            case .updates: return "Controlla gli aggiornamenti"
             }
         }
 
@@ -58,6 +60,7 @@ final class Preferences: ObservableObject {
             case .batteryPulse: return "Giallo al 20%, rosso al 10%, verde a carica completa"
             case .darkness: return "All'avvio e quando si riaccende lo schermo"
             case .haptic: return "Un tocco leggero quando entri nel notch"
+            case .updates: return "Una volta al giorno, su GitHub; si installa con un clic"
             }
         }
     }
@@ -73,7 +76,8 @@ final class Preferences: ObservableObject {
         Category(title: "Schermate", features: [.timer, .clipboard, .shelf]),
         Category(title: "Avvisi", features: [.calendar, .downloads, .sensors]),
         Category(title: "Batteria", features: [.chargeWave, .chargeBanner, .chargeOnLock, .batteryPulse]),
-        Category(title: "Effetti", features: [.darkness, .haptic])
+        Category(title: "Effetti", features: [.darkness, .haptic]),
+        Category(title: "Aggiornamenti", features: [.updates])
     ]
 
     /// Si salvano le funzioni spente: quelle nuove partono accese.

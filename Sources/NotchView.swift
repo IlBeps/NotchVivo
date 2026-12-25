@@ -156,7 +156,9 @@ struct NotchView: View {
                     NotchShape(topRadius: top, bottomRadius: model.bottomRadius)
                         .fill(Color.black)
                         .shadow(color: .black.opacity(0.45), radius: 14, y: 6)
-                        .transition(.opacity)
+                        // In chiusura sparisce subito: svanendo piano resterebbe grande
+                        // dietro al notch che si restringe, come un alone grigio.
+                        .transition(.asymmetric(insertion: .opacity, removal: .identity))
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -550,6 +552,7 @@ struct NotchView: View {
             switch model.shownNotice?.action {
             case .calendar?: open("com.apple.iCal")
             case .downloads?: NSWorkspace.shared.open(DownloadMonitor.folder)
+            case .update?: model.onUpdate()
             default: break
             }
             model.noticeClicked()

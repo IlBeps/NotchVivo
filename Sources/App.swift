@@ -42,6 +42,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var library = SpotifyLibrary(model: model)
     private let sensors = SensorMonitor()
     private lazy var shelf = Shelf(model: model)
+    private let updater = Updater()
+    private var updateItem: NSMenuItem?
     private let lockNotch = LockScreenNotch()
     private let preferencesWindow = PreferencesWindow()
     private let testsWindow = TestsWindow()
@@ -103,6 +105,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if isOn(.calendar) { self?.present(notice) }
         }
         if isOn(.calendar) { calendar.start() }
+        updater.onNotice = { [weak self] notice in self?.present(notice) }
+        updater.onAvailable = { [weak self] version in
+            self?.updateItem?.title = "Aggiorna a NotchVivo \(version)…"
+        }
+        model.onUpdate = { [weak self] in self?.updater.install() }
+        if isOn(.updates) { updater.start() }
+        onMain(after: 3) { [weak self] in self?.updater.announceIfUpdated() }
         Preferences.shared.onChange = { [weak self] feature in self?.preferenceChanged(feature) }
         observeSystem()
         onMain(after: 0.4) { [weak self] in self?.intro() }
@@ -206,6 +215,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 sensors.stop()
                 model.sensors = SensorState()
             }
+        case .updates:
+            if on { updater.start() } else { updater.stop() }
         default:
             break
         }
@@ -360,6 +371,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let login = add(menu, "Avvia all'accensione del Mac", #selector(toggleLogin(_:)))
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(.separator())
+        updateItem = add(menu, "Controlla aggiornamenti…", #selector(checkUpdates))
         add(menu, "Esci da NotchVivo", #selector(quit))
         menu.delegate = self
         item.menu = menu
@@ -396,7 +408,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 TestAction(title: "Avviso del calendario") { [weak self] in self?.testCalendar() },
                 TestAction(title: "Timer di 15 secondi") { [weak self] in self?.testTimer() },
                 TestAction(title: "Download") { [weak self] in self?.testDownload() },
-                TestAction(title: "Webcam e microfono") { [weak self] in self?.testSensors() }
+                TestAction(title: "Webcam e microfono") { [weak self] in self?.testSensors() },
+                TestAction(title: "Avviso di aggiornamento (non installa)") { [weak self] in
+                    self?.present(Updater.notice(version: "di prova", action: .none))
+                }
             ])
         ])
     }
@@ -423,6 +438,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func testTimer() { model.startCountdown(seconds: 15) }
 
     @objc private func openPreferences() { preferencesWindow.show() }
+    /// Se una versione nuova è già stata trovata, la installa; altrimenti la cerca.
+    @objc private func checkUpdates() {
+        if updater.available != nil { updater.install() } else { updater.check(byHand: true) }
+    }
     @objc private func setupLibrary() { library.openSetup() }
     @objc private func clearClips() { model.clips = [] }
 
