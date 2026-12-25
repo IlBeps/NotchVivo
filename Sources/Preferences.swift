@@ -7,7 +7,7 @@ final class Preferences: ObservableObject {
     static let shared = Preferences()
 
     enum Feature: String, CaseIterable, Identifiable {
-        case spotify, songTitle, songBorder, lyrics, like, musicRest
+        case spotify, songTitle, songBorder, lyrics, musicRest
         case timer, clipboard, shelf
         case calendar, downloads, sensors
         case chargeWave, chargeBanner, chargeOnLock, batteryPulse
@@ -22,7 +22,6 @@ final class Preferences: ObservableObject {
             case .songTitle: return "Titolo al cambio brano"
             case .songBorder: return "Bordino della canzone"
             case .lyrics: return "Testo sincronizzato"
-            case .like: return "Cuore dei Mi piace"
             case .musicRest: return "Restringi quando la musica è ferma"
             case .timer: return "Timer"
             case .clipboard: return "Ultime copie"
@@ -46,7 +45,6 @@ final class Preferences: ObservableObject {
             case .songTitle: return "Il notch si apre un attimo con titolo e artista"
             case .songBorder: return "Si consuma durante il brano"
             case .lyrics: return "Il fumetto accanto ai comandi"
-            case .like: return "Il cuore accanto ai comandi"
             case .musicRest: return "In pausa il notch torna piccolo; si riapre appena riparte"
             case .timer: return "La schermata del conto alla rovescia"
             case .clipboard: return "Le ultime 3 cose copiate"
@@ -72,7 +70,7 @@ final class Preferences: ObservableObject {
     }
 
     static let groups: [Category] = [
-        Category(title: "Musica", features: [.spotify, .songTitle, .songBorder, .lyrics, .like, .musicRest]),
+        Category(title: "Musica", features: [.spotify, .songTitle, .songBorder, .lyrics, .musicRest]),
         Category(title: "Schermate", features: [.timer, .clipboard, .shelf]),
         Category(title: "Avvisi", features: [.calendar, .downloads, .sensors]),
         Category(title: "Batteria", features: [.chargeWave, .chargeBanner, .chargeOnLock, .batteryPulse]),
@@ -156,7 +154,7 @@ struct PreferencesView: View {
     /// Le voci che dipendono da un'altra si disattivano con quella.
     private func isAvailable(_ feature: Preferences.Feature) -> Bool {
         switch feature {
-        case .songTitle, .songBorder, .lyrics, .like, .musicRest:
+        case .songTitle, .songBorder, .lyrics, .musicRest:
             return preferences.isOn(.spotify)
         case .chargeOnLock:
             return preferences.isOn(.chargeWave) || preferences.isOn(.chargeBanner)

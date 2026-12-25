@@ -39,7 +39,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var lyrics = LyricsController(model: model) { [weak self] in self?.spotify.refresh() }
     private lazy var clipboard = ClipboardMonitor(model: model)
     private lazy var downloads = DownloadMonitor(model: model)
-    private lazy var library = SpotifyLibrary(model: model)
     private let sensors = SensorMonitor()
     private lazy var shelf = Shelf(model: model)
     private let updater = Updater()
@@ -74,11 +73,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         model.onSeek = { [weak self] seconds in self?.spotify.seek(to: seconds) }
         model.onCountdownEnd = { [weak self] in self?.countdownEnded() }
         lyrics.start()
-        model.onLike = { [weak self] in self?.library.toggle() }
-        model.onTrackChange = { [weak self] in if isOn(.like) { self?.library.trackChanged() } }
         model.onCopyAgain = { [weak self] clip in self?.clipboard.copyAgain(clip) }
         model.onAskClipboard = { [weak self] in self?.clipboard.askAccess() }
-        library.onMessage = { [weak self] notice in self?.present(notice) }
         clipboard.start()
         downloads.onFinish = { [weak self] notice in self?.present(notice) }
         downloads.start()
@@ -193,8 +189,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if on { spotify.refresh() } else { spotify.clear() }
         case .lyrics:
             if !on { model.lyricsOn = false }
-        case .like:
-            if on { library.trackChanged() }
         case .musicRest:
             model.scheduleRest()
         case .timer:
@@ -365,7 +359,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add(menu, "Personalizza…", #selector(openPreferences))
         add(menu, "Prove…", #selector(openTests))
         menu.addItem(.separator())
-        add(menu, "Collega Spotify per i Mi piace…", #selector(setupLibrary))
         add(menu, "Svuota le ultime copie", #selector(clearClips))
         menu.addItem(.separator())
         let login = add(menu, "Avvia all'accensione del Mac", #selector(toggleLogin(_:)))
@@ -442,7 +435,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func checkUpdates() {
         if updater.available != nil { updater.install() } else { updater.check(byHand: true) }
     }
-    @objc private func setupLibrary() { library.openSetup() }
     @objc private func clearClips() { model.clips = [] }
 
     private func testDownload() {

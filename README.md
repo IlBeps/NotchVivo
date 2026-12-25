@@ -6,7 +6,7 @@ Un'app per Mac che rende vivo il notch: musica, timer, batteria, calendario e al
 
 ## Cosa fa
 
-- **Spotify:** copertina e 5 puntini che si muovono con l'audio vero. Passando sul notch: comandi, barra trascinabile, testo sincronizzato e Mi piace.
+- **Spotify:** copertina e 5 puntini che si muovono con l'audio vero. Passando sul notch: comandi, barra trascinabile e testo sincronizzato.
 - **Timer:** tempi rapidi o scritti a mano, con il bordo del notch che si consuma.
 - **Ultime copie:** le ultime 3 cose copiate, a portata di clic.
 - **File nel notch:** trascini un file sul notch e lo riprendi quando ti serve; l'originale resta dov'è.
@@ -64,10 +64,6 @@ macOS li chiede al primo uso, e di nuovo dopo ogni aggiornamento.
 | Registrare l'audio di sistema | muovere i puntini; ascolta solo Spotify e non salva nulla |
 | Calendario | aprire il notch quando scatta un avviso |
 
-## Mi piace
-
-Serve Spotify Premium. Ognuno crea la propria app gratuita su [developer.spotify.com](https://developer.spotify.com/dashboard): al primo clic sul cuore compaiono i passaggi.
-
 ## Privacy
 
 - Nessuna statistica e nessun server dell'app.
@@ -75,7 +71,6 @@ Serve Spotify Premium. Ognuno crea la propria app gratuita su [developer.spotify
 - Le copie restano solo in memoria e spariscono alla chiusura.
 - Con il testo acceso, titolo e artista vengono inviati a [LRCLIB](https://lrclib.net).
 - Le copertine arrivano da Spotify.
-- L'accesso ai Mi piace è salvato in `~/Library/Application Support/NotchVivo`, leggibile solo dal tuo utente.
 
 ## Limiti
 

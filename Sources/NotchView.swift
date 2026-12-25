@@ -649,26 +649,12 @@ struct NotchView: View {
                         control("forward.fill", size: 15, .next)
                     }
                     .frame(maxWidth: .infinity)
-                    .overlay(alignment: .leading) { if isOn(.like) { likeButton } }
                     .overlay(alignment: .trailing) { if isOn(.lyrics) { lyricsButton } }
                 }
                 .frame(height: 84)
             }
             progress
         }
-    }
-
-    private var likeButton: some View {
-        Button { model.onLike() } label: {
-            Image(systemName: model.liked ? "heart.fill" : "heart")
-                .font(.system(size: 15))
-                .foregroundStyle(model.liked ? Color.green : Color.white.opacity(0.55))
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: 28, height: 30)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .help("Mi piace")
     }
 
     private var lyricsButton: some View {

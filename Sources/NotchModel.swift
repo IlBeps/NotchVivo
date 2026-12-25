@@ -142,13 +142,10 @@ final class NotchModel: ObservableObject {
     @Published var track: Track? {
         didSet {
             guard oldValue?.id != track?.id else { return }
-            liked = false
             musicResting = false
             scheduleRest()
-            onTrackChange()
         }
     }
-    @Published var liked = false
     @Published var isPlaying = false {
         didSet { if oldValue != isPlaying { playingChanged() } }
     }
@@ -208,8 +205,6 @@ final class NotchModel: ObservableObject {
     }
     var onEntryChange: (Bool) -> Void = { _ in }
 
-    var onTrackChange: () -> Void = {}
-    var onLike: () -> Void = {}
     var onCopyAgain: (Clip) -> Void = { _ in }
     var onAskClipboard: () -> Void = {}
     var onCommand: (SpotifyCommand) -> Void = { _ in }
