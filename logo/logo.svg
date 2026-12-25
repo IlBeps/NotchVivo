@@ -1,63 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- NotchVivo: un computer di fine anni 90 in plastica blu trasparente, con il notch che guarda -->
+  <!-- NotchVivo: un portatile di ultima generazione, con gli occhi nel notch -->
   <defs>
     <clipPath id="icona"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
-    <clipPath id="cornice"><rect x="240" y="226" width="544" height="412" rx="64"/></clipPath>
-    <clipPath id="schermo"><rect x="292" y="272" width="440" height="320" rx="30"/></clipPath>
-    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D3F1F8"/><stop offset="1" stop-color="#86CBE2"/></linearGradient>
-    <linearGradient id="plastica" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ADCEB"/><stop offset="0.5" stop-color="#16A9CB"/><stop offset="1" stop-color="#0673A3"/></linearGradient>
-    <linearGradient id="riflesso" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.05"/></linearGradient>
-    <linearGradient id="scrivania" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5D7BE0"/><stop offset="1" stop-color="#8FB4F5"/></linearGradient>
+    <clipPath id="schermo"><path d="M206 296 Q206 270 232 270 H792 Q818 270 818 296 V684 H206 Z"/></clipPath>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCE7F8"/><stop offset="1" stop-color="#9DB4DB"/></linearGradient>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B4FE0"/><stop offset="1" stop-color="#58B7FF"/></linearGradient>
+    <linearGradient id="onda1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7A3CF0"/><stop offset="1" stop-color="#E14BC0"/></linearGradient>
+    <linearGradient id="onda2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF5C8A"/><stop offset="1" stop-color="#FFB03A"/></linearGradient>
+    <linearGradient id="alluminio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F6FA"/><stop offset="0.45" stop-color="#C3CBD8"/><stop offset="1" stop-color="#8490A5"/></linearGradient>
   </defs>
   <g clip-path="url(#icona)">
     <rect x="100" y="100" width="824" height="824" fill="url(#fondo)"/>
-    <g fill="#FFFFFF" fill-opacity="0.28"><rect x="100" y="112" width="824" height="6"/><rect x="100" y="136" width="824" height="6"/><rect x="100" y="160" width="824" height="6"/><rect x="100" y="184" width="824" height="6"/><rect x="100" y="208" width="824" height="6"/><rect x="100" y="232" width="824" height="6"/><rect x="100" y="256" width="824" height="6"/><rect x="100" y="280" width="824" height="6"/><rect x="100" y="304" width="824" height="6"/><rect x="100" y="328" width="824" height="6"/><rect x="100" y="352" width="824" height="6"/><rect x="100" y="376" width="824" height="6"/><rect x="100" y="400" width="824" height="6"/><rect x="100" y="424" width="824" height="6"/><rect x="100" y="448" width="824" height="6"/><rect x="100" y="472" width="824" height="6"/><rect x="100" y="496" width="824" height="6"/><rect x="100" y="520" width="824" height="6"/><rect x="100" y="544" width="824" height="6"/><rect x="100" y="568" width="824" height="6"/><rect x="100" y="592" width="824" height="6"/><rect x="100" y="616" width="824" height="6"/><rect x="100" y="640" width="824" height="6"/><rect x="100" y="664" width="824" height="6"/><rect x="100" y="688" width="824" height="6"/><rect x="100" y="712" width="824" height="6"/><rect x="100" y="736" width="824" height="6"/><rect x="100" y="760" width="824" height="6"/><rect x="100" y="784" width="824" height="6"/><rect x="100" y="808" width="824" height="6"/><rect x="100" y="832" width="824" height="6"/><rect x="100" y="856" width="824" height="6"/><rect x="100" y="880" width="824" height="6"/><rect x="100" y="904" width="824" height="6"/></g>
-    <ellipse cx="512" cy="856" rx="270" ry="22" fill="#0A5674" fill-opacity="0.28"/>
+    <ellipse cx="512" cy="772" rx="360" ry="20" fill="#22365E" fill-opacity="0.25"/>
 
-    <!-- Piede e scocca trasparente -->
-    <path d="M372 790 H652 L676 836 Q680 852 662 852 H362 Q344 852 348 836 Z" fill="#0A86B0" fill-opacity="0.75" stroke="#074E70" stroke-width="12" stroke-linejoin="round"/>
-    <path d="M330 172 H694 C784 172 822 222 828 312 L844 610 C850 744 796 812 692 812 H332 C228 812 174 744 180 610 L196 312 C202 222 240 172 330 172 Z" fill="url(#plastica)" fill-opacity="0.74" stroke="#074E70" stroke-width="16"/>
-    <!-- Interno che si intravede -->
-    <g fill="#075E85" fill-opacity="0.35">
-      <!-- Circuiti -->
-      <rect x="350" y="752" width="324" height="30" rx="8"/>
-      <rect x="206" y="350" width="20" height="60" rx="6"/><rect x="204" y="430" width="22" height="110" rx="6"/>
-      <rect x="798" y="350" width="20" height="60" rx="6"/><rect x="798" y="430" width="22" height="110" rx="6"/>
-      <path d="M212 540 h8 v100 h40 v8 h-48 z M812 540 h-8 v100 h-40 v8 h48 z"/>
-    </g>
-    <path d="M334 188 H690 C746 188 784 206 800 250 C740 212 640 208 512 208 C384 208 284 212 224 250 C240 206 278 188 334 188 Z" fill="url(#riflesso)"/>
-
-    <!-- Cornice chiara a righe -->
-    <rect x="240" y="226" width="544" height="412" rx="64" fill="#F6FCFE"/>
-    <g clip-path="url(#cornice)" fill="#A9D8E6" fill-opacity="0.45"><rect x="240" y="232" width="544" height="4"/><rect x="240" y="248" width="544" height="4"/><rect x="240" y="264" width="544" height="4"/><rect x="240" y="280" width="544" height="4"/><rect x="240" y="296" width="544" height="4"/><rect x="240" y="312" width="544" height="4"/><rect x="240" y="328" width="544" height="4"/><rect x="240" y="344" width="544" height="4"/><rect x="240" y="360" width="544" height="4"/><rect x="240" y="376" width="544" height="4"/><rect x="240" y="392" width="544" height="4"/><rect x="240" y="408" width="544" height="4"/><rect x="240" y="424" width="544" height="4"/><rect x="240" y="440" width="544" height="4"/><rect x="240" y="456" width="544" height="4"/><rect x="240" y="472" width="544" height="4"/><rect x="240" y="488" width="544" height="4"/><rect x="240" y="504" width="544" height="4"/><rect x="240" y="520" width="544" height="4"/><rect x="240" y="536" width="544" height="4"/><rect x="240" y="552" width="544" height="4"/><rect x="240" y="568" width="544" height="4"/><rect x="240" y="584" width="544" height="4"/><rect x="240" y="600" width="544" height="4"/><rect x="240" y="616" width="544" height="4"/><rect x="240" y="632" width="544" height="4"/><rect x="240" y="648" width="544" height="4"/></g>
-    <rect x="240" y="226" width="544" height="412" rx="64" fill="none" stroke="#074E70" stroke-width="10"/>
+    <!-- Coperchio -->
+    <path d="M178 704 V298 Q178 242 234 242 H790 Q846 242 846 298 V704 Z" fill="#AEB8C8"/>
+    <path d="M186 704 V298 Q186 250 234 250 H790 Q838 250 838 298 V704 Z" fill="#07080D"/>
 
     <!-- Schermo -->
     <g clip-path="url(#schermo)">
-      <rect x="292" y="272" width="440" height="320" fill="url(#scrivania)"/>
-      <rect x="292" y="272" width="440" height="40" fill="#F2F2F2"/>
-      <g fill="#30343F"><rect x="318" y="287" width="28" height="10" rx="5"/><rect x="354" y="287" width="28" height="10" rx="5"/><rect x="664" y="287" width="44" height="10" rx="5"/></g>
-      <!-- Finestra -->
-      <rect x="326" y="432" width="224" height="128" fill="#FFFFFF" stroke="#30343F" stroke-width="8"/>
-      <rect x="330" y="436" width="216" height="30" fill="#D6D6DC"/>
-      <g fill="#8A8A96"><rect x="368" y="443" width="168" height="4"/><rect x="368" y="451" width="168" height="4"/></g>
-      <rect x="340" y="442" width="16" height="16" fill="#FFFFFF" stroke="#30343F" stroke-width="4"/>
-      <g fill="#9FB6EE"><rect x="348" y="486" width="150" height="12"/><rect x="348" y="510" width="176" height="12"/><rect x="348" y="534" width="110" height="12"/></g>
-      <!-- Icone -->
-      <path d="M622 404 h28 l10 12 h42 v46 h-80 z" fill="#7FE3F0" stroke="#30343F" stroke-width="7" stroke-linejoin="round"/>
-      <path d="M630 498 h44 l20 20 v46 h-64 z" fill="#FFFFFF" stroke="#30343F" stroke-width="7" stroke-linejoin="round"/>
-      <!-- Notch con gli occhi -->
-      <path d="M390 266 H634 V272 C618 272 612 280 612 294 V346 C612 372 598 386 572 386 H452 C426 386 412 372 412 346 V294 C412 280 406 272 390 272 Z" fill="#07060C"/>
-      <g fill="#FFFFFF"><circle cx="470" cy="330" r="30"/><circle cx="554" cy="330" r="30"/></g>
-      <g fill="#07060C"><circle cx="476" cy="339" r="15"/><circle cx="560" cy="339" r="15"/></g>
-      <path d="M292 272 H470 L330 592 H292 Z" fill="#FFFFFF" fill-opacity="0.1"/>
+      <rect x="206" y="270" width="612" height="414" fill="url(#cielo)"/>
+      <path d="M206 520 C320 420 430 440 540 510 S740 560 818 430 V684 H206 Z" fill="url(#onda1)"/>
+      <path d="M206 640 C330 530 440 560 560 610 S750 620 818 540 V684 H206 Z" fill="url(#onda2)"/>
+      <!-- Barra dei menu -->
+      <g fill="#FFFFFF" fill-opacity="0.9"><rect x="234" y="290" width="34" height="11" rx="5.5"/><rect x="280" y="290" width="34" height="11" rx="5.5"/><rect x="718" y="290" width="22" height="11" rx="5.5"/><rect x="752" y="290" width="40" height="11" rx="5.5"/></g>
+      <!-- Dock -->
+      <rect x="370" y="612" width="284" height="58" rx="18" fill="#FFFFFF" fill-opacity="0.45"/>
+      <rect x="382" y="622" width="38" height="38" rx="10" fill="#2F7BFF"/>
+      <rect x="437" y="622" width="38" height="38" rx="10" fill="#22C55E"/>
+      <rect x="493" y="622" width="38" height="38" rx="10" fill="#FFFFFF"/>
+      <rect x="549" y="622" width="38" height="38" rx="10" fill="#FF4D5E"/>
+      <rect x="604" y="622" width="38" height="38" rx="10" fill="#8B5CF6"/>
     </g>
-    <rect x="292" y="272" width="440" height="320" rx="30" fill="none" stroke="#0B2233" stroke-width="16"/>
 
-    <!-- Lettore CD, casse e accensione -->
-    <rect x="392" y="672" width="240" height="18" rx="9" fill="#053B57"/>
-    <circle cx="512" cy="726" r="17" fill="#D9FBFF" stroke="#053B57" stroke-width="8"/>
-    <g fill="#F6FCFE" fill-opacity="0.9" stroke="#074E70" stroke-width="8"><circle cx="290" cy="706" r="42"/><circle cx="734" cy="706" r="42"/></g>
-    <g fill="#075E85"><circle cx="270" cy="706" r="6"/><circle cx="290" cy="686" r="6"/><circle cx="290" cy="706" r="6"/><circle cx="290" cy="726" r="6"/><circle cx="310" cy="706" r="6"/><circle cx="714" cy="706" r="6"/><circle cx="734" cy="686" r="6"/><circle cx="734" cy="706" r="6"/><circle cx="734" cy="726" r="6"/><circle cx="754" cy="706" r="6"/></g>
+    <!-- Notch con gli occhi -->
+    <path d="M352 262 H672 V270 C654 270 646 280 646 298 V374 C646 406 628 424 596 424 H428 C396 424 378 406 378 374 V298 C378 280 370 270 352 270 Z" fill="#07080D"/>
+    <g fill="#FFFFFF"><circle cx="454" cy="342" r="46"/><circle cx="570" cy="342" r="46"/></g>
+    <g fill="#07080D"><circle cx="463" cy="355" r="24"/><circle cx="579" cy="355" r="24"/></g>
+    <g fill="#FFFFFF"><circle cx="472" cy="346" r="8"/><circle cx="588" cy="346" r="8"/></g>
+
+    <!-- Base -->
+    <path d="M132 700 H892 V724 Q892 760 852 760 H172 Q132 760 132 724 Z" fill="url(#alluminio)"/>
+    <rect x="132" y="698" width="760" height="6" fill="#6F7B90"/>
+    <path d="M432 704 H592 V708 Q592 724 574 724 H450 Q432 724 432 708 Z" fill="#8995A9"/>
   </g>
 </svg>

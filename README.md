@@ -1,4 +1,4 @@
-<img src="logo/logo.png" width="160" alt="Logo di NotchVivo: un computer anni 90 in plastica blu trasparente, con gli occhi nel notch">
+<img src="logo/logo.png" width="160" alt="Logo di NotchVivo: un MacBook con due occhi nel notch">
 
 # NotchVivo
 
