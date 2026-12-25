@@ -6,3 +6,6 @@ build.log
 
 # Note di lavoro, da non pubblicare
 handoff.md
+
+# Installatore creato da crea-dmg.sh
+*.dmg
