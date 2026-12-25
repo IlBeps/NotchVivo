@@ -1,3 +1,5 @@
+<img src="logo/logo.png" width="160" alt="Logo di NotchVivo: un computer anni 90 in plastica blu trasparente, con gli occhi nel notch">
+
 # NotchVivo
 
 Un'app per Mac che rende vivo il notch: musica, timer, batteria, calendario e altro, senza occupare spazio.

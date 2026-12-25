@@ -15,8 +15,9 @@ BUILD="$(mktemp -d)" || exit 1
 trap 'rm -rf "$BUILD"' EXIT
 DISCO="$BUILD/disco"
 APP="$DISCO/NotchVivo.app"
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Info.plist "$APP/Contents/Info.plist"
+cp logo/NotchVivo.icns "$APP/Contents/Resources/NotchVivo.icns" || exit 1
 
 # Una compilazione per i Mac Apple e una per gli Intel, insieme, poi unite in un'app sola.
 echo "Compilo per Mac Apple e Intel..."
@@ -39,7 +40,18 @@ codesign --force --sign - "$APP" || exit 1
 codesign --verify --strict "$APP" || exit 1
 
 ln -s /Applications "$DISCO/Applications"
+cp logo/NotchVivo.icns "$DISCO/.VolumeIcon.icns" || exit 1
+
+# L'icona del disco si imposta su un'immagine scrivibile, che poi viene compressa.
 echo "Creo il DMG..."
+MONTATO="$BUILD/montato"
+mkdir "$MONTATO"
 hdiutil create -volname "NotchVivo" -srcfolder "$DISCO" -fs HFS+ \
-    -format UDZO -ov -quiet "$DMG" || exit 1
+    -format UDRW -quiet "$BUILD/bozza.dmg" || exit 1
+hdiutil attach -nobrowse -noautoopen -quiet -mountpoint "$MONTATO" "$BUILD/bozza.dmg" || exit 1
+xcrun SetFile -a C "$MONTATO"
+ICONA=$?
+hdiutil detach -quiet "$MONTATO" || hdiutil detach -force -quiet "$MONTATO" || exit 1
+[ $ICONA -eq 0 ] || { echo "Non riesco a impostare l'icona del disco."; exit 1; }
+hdiutil convert "$BUILD/bozza.dmg" -format UDZO -ov -quiet -o "$DMG" || exit 1
 echo "Fatto! $DMG"
