@@ -15,8 +15,8 @@ Ogni funzione si accende e si spegne da ✨ → **Personalizza**.
 
 ## Cosa serve
 
-- macOS 14.2 o successivo; pensata per i Mac con il notch
 - gli strumenti da riga di comando di Apple (se mancano, l'installatore ne propone l'installazione)
+- macOS 14.2 o successivo, su MacBook Air (M2 o successivi) o MacBook Pro 14"/16" (2021 o successivi) con il notch. Provata su MacBook Air M4.
 
 ## Installazione
 
