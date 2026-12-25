@@ -1,0 +1,8 @@
+# Registro della compilazione
+build.log
+
+# File di macOS
+.DS_Store
+
+# Note di lavoro, da non pubblicare
+handoff.md
