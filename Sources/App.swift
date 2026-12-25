@@ -28,7 +28,7 @@ enum Main {
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let model = NotchModel()
     private let levels = LevelStore()
     private lazy var audio = SpotifyAudioTap(store: levels)
@@ -41,8 +41,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var downloads = DownloadMonitor(model: model)
     private lazy var library = SpotifyLibrary(model: model)
     private let sensors = SensorMonitor()
+    private lazy var shelf = Shelf(model: model)
     private let lockNotch = LockScreenNotch()
     private let preferencesWindow = PreferencesWindow()
+    private let testsWindow = TestsWindow()
     private var lastBattery: PowerState?
     private var notch: NotchWindowController?
     private var statusItem: NSStatusItem?
@@ -54,8 +56,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         model.geometry = NotchGeometry.current()
-        notch = NotchWindowController(model: model, levels: levels)
+        notch = NotchWindowController(model: model, levels: levels) { [weak self] board in
+            self?.shelf.take(from: board) ?? false
+        }
+        model.onShelfRemove = { [weak self] item in self?.shelf.remove([item.url]) }
+        ShelfDragSource.shared.onTaken = { [weak self] urls in self?.shelf.remove(urls) }
+        shelf.start()
         buildMenu()
+        effects.prepare()
 
         model.onCommand = { [weak self] command in self?.spotify.send(command) }
         model.onHoverStart = { [weak self] in self?.spotify.refresh() }
@@ -343,29 +351,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         bar.addItem(editItem)
         NSApplication.shared.mainMenu = bar
 
-        let tests = NSMenu()
-        add(tests, "Aspira il buio", #selector(testIntro))
-        add(tests, "Spegni e riaccendi lo schermo", #selector(testSleep))
-        tests.addItem(.separator())
-        add(tests, "Collega caricatore", #selector(testPlug))
-        add(tests, "Scollega caricatore", #selector(testUnplug))
-        add(tests, "Carica a Mac bloccato (blocca entro 5 secondi)", #selector(testLock))
-        add(tests, "Colori dell'onda (10%, 50%, 100%)", #selector(testColors))
-        tests.addItem(.separator())
-        add(tests, "Batteria al 20%", #selector(testYellow))
-        add(tests, "Batteria al 10%", #selector(testRed))
-        add(tests, "Batteria completa", #selector(testGreen))
-        tests.addItem(.separator())
-        add(tests, "Cambio brano", #selector(testPeek))
-        add(tests, "Avviso del calendario", #selector(testCalendar))
-        add(tests, "Timer di 15 secondi", #selector(testTimer))
-        add(tests, "Download", #selector(testDownload))
-        add(tests, "Webcam e microfono", #selector(testSensors))
         add(menu, "Personalizza…", #selector(openPreferences))
+        add(menu, "Prove…", #selector(openTests))
         menu.addItem(.separator())
-        let testsItem = NSMenuItem(title: "Prove", action: nil, keyEquivalent: "")
-        testsItem.submenu = tests
-        menu.addItem(testsItem)
         add(menu, "Collega Spotify per i Mi piace…", #selector(setupLibrary))
         add(menu, "Svuota le ultime copie", #selector(clearClips))
         menu.addItem(.separator())
@@ -373,6 +361,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(.separator())
         add(menu, "Esci da NotchVivo", #selector(quit))
+        menu.delegate = self
         item.menu = menu
         statusItem = item
     }
@@ -385,29 +374,59 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return item
     }
 
-    @objc private func testIntro() { lastIntro = .distantPast; intro() }
+    @objc private func openTests() {
+        testsWindow.show([
+            TestGroup(title: "Schermo", actions: [
+                TestAction(title: "Aspira il buio") { [weak self] in self?.testIntro() },
+                TestAction(title: "Spegni e riaccendi lo schermo") { [weak self] in self?.testSleep() }
+            ]),
+            TestGroup(title: "Caricatore", actions: [
+                TestAction(title: "Collega") { [weak self] in self?.testPlug() },
+                TestAction(title: "Scollega") { [weak self] in self?.testUnplug() },
+                TestAction(title: "A Mac bloccato (blocca entro 5 secondi)") { [weak self] in self?.testLock() },
+                TestAction(title: "Colori dell'onda (10%, 50%, 100%)") { [weak self] in self?.testColors() }
+            ]),
+            TestGroup(title: "Batteria", actions: [
+                TestAction(title: "Al 20%") { [weak self] in self?.testYellow() },
+                TestAction(title: "Al 10%") { [weak self] in self?.testRed() },
+                TestAction(title: "Carica completa") { [weak self] in self?.testGreen() }
+            ]),
+            TestGroup(title: "Notch", actions: [
+                TestAction(title: "Cambio brano") { [weak self] in self?.testPeek() },
+                TestAction(title: "Avviso del calendario") { [weak self] in self?.testCalendar() },
+                TestAction(title: "Timer di 15 secondi") { [weak self] in self?.testTimer() },
+                TestAction(title: "Download") { [weak self] in self?.testDownload() },
+                TestAction(title: "Webcam e microfono") { [weak self] in self?.testSensors() }
+            ])
+        ])
+    }
+
+    func menuWillOpen(_ menu: NSMenu) { notch?.setMenuOpen(true) }
+    func menuDidClose(_ menu: NSMenu) { notch?.setMenuOpen(false) }
+
+    private func testIntro() { lastIntro = .distantPast; intro() }
     /// Spegne solo lo schermo: premi un tasto per riaccenderlo.
-    @objc private func testSleep() {
+    private func testSleep() {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/pmset")
         process.arguments = ["displaysleepnow"]
         try? process.run()
     }
-    @objc private func testPlug() { plugged() }
-    @objc private func testUnplug() { unplugged() }
+    private func testPlug() { plugged() }
+    private func testUnplug() { unplugged() }
     /// Dà il tempo di bloccare il Mac con ⌃⌘Q.
-    @objc private func testLock() { onMain(after: 6) { [weak self] in self?.plugged() } }
-    @objc private func testYellow() { pulse(Self.yellow) }
-    @objc private func testRed() { pulse(Self.red) }
-    @objc private func testGreen() { pulse(Self.green) }
-    @objc private func testPeek() { if model.track != nil { model.peek() } else { NSSound.beep() } }
-    @objc private func testTimer() { model.startCountdown(seconds: 15) }
+    private func testLock() { onMain(after: 6) { [weak self] in self?.plugged() } }
+    private func testYellow() { pulse(Self.yellow) }
+    private func testRed() { pulse(Self.red) }
+    private func testGreen() { pulse(Self.green) }
+    private func testPeek() { if model.track != nil { model.peek() } else { NSSound.beep() } }
+    private func testTimer() { model.startCountdown(seconds: 15) }
 
     @objc private func openPreferences() { preferencesWindow.show() }
     @objc private func setupLibrary() { library.openSetup() }
     @objc private func clearClips() { model.clips = [] }
 
-    @objc private func testDownload() {
+    private func testDownload() {
         for step in 0...20 {
             onMain(after: Double(step) * 0.2) { [weak self] in self?.model.download = Double(step) / 20 }
         }
@@ -417,12 +436,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    @objc private func testSensors() {
+    private func testSensors() {
         model.sensors = SensorState(camera: true, micApp: "App di prova")
         onMain(after: 6) { [weak self] in self?.model.sensors = SensorState() }
     }
 
-    @objc private func testColors() {
+    private func testColors() {
         for (i, percent) in [10, 50, 100].enumerated() {
             onMain(after: Double(i) * 1.7) { [weak self] in
                 guard let self else { return }
@@ -431,7 +450,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    @objc private func testCalendar() {
+    private func testCalendar() {
         let start = Date().addingTimeInterval(30 * 60)
         present(CalendarMonitor.notice(title: "Evento di prova", start: start,
                                        end: start.addingTimeInterval(3600), allDay: false,

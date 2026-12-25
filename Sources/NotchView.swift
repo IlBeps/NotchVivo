@@ -148,8 +148,17 @@ struct NotchView: View {
                 .opacity(model.hasBorder ? 1 : 0)
                 .allowsHitTesting(false)
             }
-            .overlay { batteryGlow(top: top) }
-            .shadow(color: .black.opacity(expanded || model.mode == .notice ? 0.45 : 0), radius: 14, y: 6)
+            .overlay { if model.glowMounted { batteryGlow(top: top) } }
+            // L'ombra sta su una sagoma ferma dietro, e solo a notch aperto: applicata al contenuto,
+            // andrebbe ricalcolata a ogni movimento dei puntini, anche quando non si vede.
+            .background {
+                if expanded {
+                    NotchShape(topRadius: top, bottomRadius: model.bottomRadius)
+                        .fill(Color.black)
+                        .shadow(color: .black.opacity(0.45), radius: 14, y: 6)
+                        .transition(.opacity)
+                }
+            }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .ignoresSafeArea()
             .animation(motion, value: model.layout)
@@ -209,17 +218,21 @@ struct NotchView: View {
     @ViewBuilder
     private func progressBorder(_ shape: OutlineGeometry) -> some View {
         if let countdown = model.countdown {
-            TimelineView(.animation(minimumInterval: countdown.tick, paused: countdown.isPaused)) { context in
+            TimelineView(.animation(minimumInterval: countdown.tick,
+                                    paused: countdown.isPaused || model.menuOpen)) { context in
                 borderLine(shape, left: countdown.fraction(at: context.date),
                            color: .yellow, dimmed: countdown.isPaused)
             }
         } else if let download = model.download {
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: download >= 0)) { context in
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: download >= 0 || model.menuOpen)) { context in
                 downloadLine(shape, download, now: context.date.timeIntervalSinceReferenceDate)
             }
         } else if let track = model.track, track.duration > 0 {
             // Resta presente anche quando va nascosto: così svanisce mentre si restringe col notch.
-            TimelineView(.animation(minimumInterval: 0.15, paused: !model.isPlaying && model.scrub == nil)) { context in
+            // Uno scatto ogni mezzo punto circa: più spesso non si noterebbe.
+            TimelineView(.animation(minimumInterval: min(max(track.duration / 800, 0.15), 0.5),
+                                    paused: !model.hasBorder || model.menuOpen
+                                        || (!model.isPlaying && model.scrub == nil))) { context in
                 borderLine(shape, left: 1 - model.currentPosition(at: context.date) / track.duration,
                            color: model.accent, dimmed: !model.isPlaying)
             }
@@ -428,6 +441,47 @@ struct NotchView: View {
         .frame(height: NotchModel.clipHeight)
     }
 
+    // MARK: File
+
+    private var shelfCard: some View {
+        let outline = RoundedRectangle(cornerRadius: 13, style: .continuous)
+        return Group {
+            if model.shelf.isEmpty {
+                VStack(spacing: 6) {
+                    Image(systemName: "tray.and.arrow.down").font(.system(size: 20))
+                    Text(model.dropTargeted ? "Lascia qui" : "Trascina qui un file, lo riprendi quando vuoi")
+                        .font(.system(size: 12, weight: .medium))
+                }
+                .foregroundStyle(.white.opacity(model.dropTargeted ? 0.95 : 0.55))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay {
+                    outline.strokeBorder(Color.white.opacity(model.dropTargeted ? 0 : 0.2),
+                                         style: StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
+                }
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        if model.shelf.count > 1 {
+                            ShelfTile(title: "Tutti (\(model.shelf.count))", urls: model.shelf.map(\.url),
+                                      icon: nil, missing: false, onRemove: nil)
+                        }
+                        ForEach(model.shelf) { item in
+                            ShelfTile(title: item.name, urls: [item.url],
+                                      icon: NSWorkspace.shared.icon(forFile: item.url.path),
+                                      missing: !item.exists) { model.onShelfRemove(item) }
+                        }
+                    }
+                }
+            }
+        }
+        .frame(height: NotchModel.shelfHeight)
+        .overlay {
+            outline.strokeBorder(downloadColor, lineWidth: 2)
+                .opacity(model.dropTargeted ? 1 : 0)
+                .allowsHitTesting(false)
+        }
+    }
+
     // MARK: Webcam e microfono
 
     /// Verde: webcam. Giallo: microfono.
@@ -498,7 +552,7 @@ struct NotchView: View {
             case .downloads?: NSWorkspace.shared.open(DownloadMonitor.folder)
             default: break
             }
-            model.dismissNotice()
+            model.noticeClicked()
         }
         .padding(.horizontal, 22 + model.topRadius)
         .padding(.top, model.geometry.height + 8)
@@ -539,7 +593,7 @@ struct NotchView: View {
             : full.width - top - model.sensorWing - (NotchModel.musicWing + box.width) / 2
         let y = expanded ? h + 8 : (h - box.height) / 2
         return DotsView(levels: levels, playing: model.isPlaying,
-                        awake: model.dotsAwake, color: model.accent)
+                        awake: model.dotsAwake && !model.menuOpen, color: model.accent)
             .frame(width: box.width, height: box.height)
             .offset(x: x, y: y)
     }
@@ -551,6 +605,8 @@ struct NotchView: View {
                 timerCard
             case .clipboard:
                 clipboardCard
+            case .shelf:
+                shelfCard
             case .spotify:
                 if model.track == nil {
                     emptyCard
@@ -744,12 +800,13 @@ struct NotchView: View {
     /// Ai due lati del notch quando è aperto.
     private var expandedHeader: some View {
         HStack {
-            HStack(spacing: 4) {
+            HStack(spacing: 3) {
                 ForEach(model.pages, id: \.self) { page in
                     switch page {
                     case .spotify: tab(page, symbol: "music.note", help: "Spotify")
                     case .timer: tab(page, symbol: "timer", help: "Timer")
                     case .clipboard: tab(page, symbol: "doc.on.clipboard", help: "Ultime copie")
+                    case .shelf: tab(page, symbol: model.shelf.isEmpty ? "tray" : "tray.full.fill", help: "File")
                     }
                 }
             }
@@ -774,12 +831,13 @@ struct NotchView: View {
         let tint: Color = running ? .yellow : .white
         return Button {
             model.cancelEntry()
+            model.temporaryPage = nil
             model.page = page
         } label: {
             Image(systemName: symbol)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(tint.opacity(selected ? 1 : 0.45))
-                .frame(width: 30, height: 22)
+                .frame(width: 28, height: 22)
                 .background(Color.white.opacity(selected ? 0.18 : 0), in: Capsule())
                 .contentShape(Rectangle())
         }
@@ -846,7 +904,7 @@ struct DotsView: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: !awake)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !awake)) { context in
             let heights = driver.step(now: context.date.timeIntervalSinceReferenceDate,
                                       playing: playing, levels: levels)
             Canvas { ctx, size in

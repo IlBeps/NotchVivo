@@ -87,7 +87,7 @@ enum Shaders {
         float H = A.y;
         float t = A.z;
         float back = step(1.5, B.x);
-        float K = 46.0;
+        float K = 26.0;
         float notchL = B.y - B.z * 0.5;
         float arc = K * 1.5708;
         float L = (H - K) + arc + (notchL - K);
@@ -119,12 +119,12 @@ enum Shaders {
         float tail = exp(-max(behind - 110.0, 0.0) / (L * 0.20));
         float env = front * tail * (1.0 - smoothstep(L - 4.0, L + 26.0, s));
         float ripple = 0.72 + 0.28 * sin(behind * 0.021 - t * 3.0);
-        float tall = 34.0 * env * ripple;
+        float tall = 19.0 * env * ripple;
 
         float inside = tall - d;
-        float body = smoothstep(-2.5, 5.0, inside) * (0.40 + 0.60 * exp(-d / 9.0));
-        float crest = exp(-inside * inside / 14.0) * smoothstep(2.0, 12.0, tall) * 0.55;
-        float halo = exp(-max(-inside, 0.0) / 16.0) * 0.32;
+        float body = smoothstep(-2.0, 3.5, inside) * (0.40 + 0.60 * exp(-d / 6.0));
+        float crest = exp(-inside * inside / 7.0) * smoothstep(1.5, 8.0, tall) * 0.55;
+        float halo = exp(-max(-inside, 0.0) / 9.0) * 0.28;
 
         float3 tint = C.xyz;
         float3 pale = mix(tint, float3(1.0, 1.0, 1.0), 0.6);

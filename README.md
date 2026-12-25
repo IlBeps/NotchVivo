@@ -7,6 +7,7 @@ Un'app per Mac che rende vivo il notch: musica, timer, batteria, calendario e al
 - **Spotify:** copertina e 5 puntini che si muovono con l'audio vero. Passando sul notch: comandi, barra trascinabile, testo sincronizzato e Mi piace.
 - **Timer:** tempi rapidi o scritti a mano, con il bordo del notch che si consuma.
 - **Ultime copie:** le ultime 3 cose copiate, a portata di clic.
+- **File nel notch:** trascini un file sul notch e lo riprendi quando ti serve; l'originale resta dov'è.
 - **Batteria:** un'onda lungo il bordo quando colleghi il caricatore, anche a Mac bloccato, e un impulso al 20%, al 10% e a carica completa.
 - **Avvisi:** eventi del calendario, download di Safari e Chrome, webcam e microfono in uso.
 - **Accensione:** il buio dello schermo viene aspirato nel notch.

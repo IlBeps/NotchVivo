@@ -79,20 +79,43 @@ final class NotchWindowController {
     private var monitors: [Any] = []
     private var exitTimer: Timer?
     private var outsideSince: Date?
+    /// Stai trascinando un file da qualche parte sullo schermo.
+    private var fileDrag = false
+    private let dragBoard = NSPasteboard(name: .drag)
+    private var dragCount = 0
     private let keys = KeyCatcherPanel(level: NotchLevel.notch)
 
+    /// Finestra piena solo a notch aperto. A riposo è piccola: anche se trasparente,
+    /// macOS deve tenerne conto quando disegna ciò che ci passa vicino, come il menu ✨.
     private static let canvas = CGSize(width: 720, height: 340)
+    private static let restingCanvas = CGSize(width: 480, height: 130)
+    private var expandedCanvas = false
 
-    init(model: NotchModel, levels: LevelStore) {
+    init(model: NotchModel, levels: LevelStore, onDrop: @escaping (NSPasteboard) -> Bool) {
         self.model = model
-        panel = OverlayPanel(frame: Self.frame(for: model.geometry), level: NotchLevel.notch)
+        panel = OverlayPanel(frame: Self.frame(for: model.geometry, size: Self.restingCanvas), level: NotchLevel.notch)
         let host = ClickThroughHostingView(rootView: NotchView(model: model, levels: levels))
         host.safeAreaRegions = []
         host.sizingOptions = []
-        panel.contentView = host
+        let container = DropContainer(frame: NSRect(origin: .zero, size: Self.restingCanvas))
+        host.frame = container.bounds
+        host.autoresizingMask = [.width, .height]
+        container.addSubview(host)
+        panel.contentView = container
         reposition()
         panel.orderFrontRegardless()
+        dragCount = dragBoard.changeCount
         trackMouse()
+
+        container.onDrop = onDrop
+        container.isInside = { [weak self] in
+            guard let self else { return false }
+            return self.hotZone.contains(NSEvent.mouseLocation)
+        }
+        container.onTarget = { [weak model] on in
+            model?.dropTargeted = on
+            if on { model?.temporaryPage = .shelf }
+        }
 
         keys.onKey = { [weak model] key in model?.press(key) }
         model.onEntryChange = { [weak self] writing in
@@ -108,26 +131,77 @@ final class NotchWindowController {
     }
 
     func reposition() {
-        panel.setFrame(Self.frame(for: model.geometry), display: true)
+        let size = expandedCanvas ? Self.canvas : Self.restingCanvas
+        let frame = Self.frame(for: model.geometry, size: size)
+        if panel.frame != frame { panel.setFrame(frame, display: true) }
     }
 
-    private static func frame(for g: NotchGeometry) -> NSRect {
-        NSRect(x: g.screenFrame.midX - canvas.width / 2,
-               y: g.screenFrame.maxY - canvas.height,
-               width: canvas.width, height: canvas.height)
+    /// Il notch è ancorato in alto al centro in entrambe le misure, quindi il cambio non si vede.
+    private func setExpandedCanvas(_ on: Bool) {
+        guard expandedCanvas != on else { return }
+        expandedCanvas = on
+        reposition()
+    }
+
+    /// Col menu ✨ aperto si smette di seguire il mouse in tutto il sistema:
+    /// quegli eventi finirebbero in coda insieme a quelli del menu.
+    func setMenuOpen(_ open: Bool) {
+        guard model.menuOpen != open else { return }
+        model.menuOpen = open
+        if open {
+            monitors.forEach { NSEvent.removeMonitor($0) }
+            monitors.removeAll()
+        } else {
+            fileDrag = false
+            dragCount = dragBoard.changeCount
+            trackMouse()
+        }
+    }
+
+    private static func frame(for g: NotchGeometry, size: CGSize) -> NSRect {
+        NSRect(x: g.screenFrame.midX - size.width / 2,
+               y: g.screenFrame.maxY - size.height,
+               width: size.width, height: size.height)
     }
 
     // MARK: Passaggio del mouse
 
     private func trackMouse() {
-        let mask: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged]
-        if let m = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { [weak self] _ in
-            onMain { [weak self] in self?.mouseMoved() }
+        let mask: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged, .leftMouseDown, .leftMouseUp]
+        if let m = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { [weak self] event in
+            let type = event.type
+            onMain { [weak self] in self?.mouse(type) }
         }) { monitors.append(m) }
         if let m = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { [weak self] event in
-            onMain { [weak self] in self?.mouseMoved() }
+            let type = event.type
+            onMain { [weak self] in self?.mouse(type) }
             return event
         }) { monitors.append(m) }
+    }
+
+    private func mouse(_ type: NSEvent.EventType) {
+        switch type {
+        case .leftMouseDown:
+            dragCount = dragBoard.changeCount
+            fileDrag = false
+            return
+        case .leftMouseUp:
+            guard fileDrag else { return }
+            fileDrag = false
+            // Lascia il tempo di consegnare il file, poi i clic tornano a passare sotto.
+            onMain(after: 0.3) { [weak self] in
+                guard let self, !self.model.hovering, !self.fileDrag else { return }
+                self.panel.ignoresMouseEvents = true
+            }
+            return
+        case .leftMouseDragged:
+            if !fileDrag && isOn(.shelf) && !ShelfDragSource.shared.isDragging && dragBoard.changeCount != dragCount {
+                fileDrag = (dragBoard.types ?? []).contains { DropContainer.types.contains($0) }
+            }
+        default:
+            break
+        }
+        mouseMoved()
     }
 
     /// La zona nera attuale, in coordinate dello schermo.
@@ -142,7 +216,26 @@ final class NotchWindowController {
     }
 
     private func mouseMoved() {
-        guard !model.hovering, hotZone.contains(NSEvent.mouseLocation) else { return }
+        // Col menu ✨ aperto il notch non deve aprirsi sotto al mouse.
+        guard !model.hovering, !model.menuOpen else { return }
+        let point = NSEvent.mouseLocation
+        // Lontano dal bordo alto non c'è nulla da controllare.
+        guard point.y > model.geometry.screenFrame.maxY - 180 else {
+            if fileDrag && !panel.ignoresMouseEvents { panel.ignoresMouseEvents = true }
+            return
+        }
+        let inside = hotZone.contains(point)
+
+        // Il pannello riceve il file solo se arriva vicino: altrove non deve intralciare.
+        if fileDrag { panel.ignoresMouseEvents = !hotZone.insetBy(dx: -40, dy: -40).contains(point) }
+        guard inside else { return }
+
+        if fileDrag {
+            // Porti un file: al posto dell'avviso serve la schermata dei file.
+            if model.notice != nil { model.dismissNotice() }
+            model.temporaryPage = .shelf
+        }
+        setExpandedCanvas(true)   // prima di aprirsi, così c'è già spazio
         model.hovering = true
         panel.ignoresMouseEvents = false
         outsideSince = nil
@@ -177,6 +270,11 @@ final class NotchWindowController {
         exitTimer = nil
         outsideSince = nil
         model.hoverEnded()
+        // Si rimpicciolisce quando l'animazione di chiusura è finita.
+        onMain(after: 1) { [weak self] in
+            guard let self, !self.model.hovering else { return }
+            self.setExpandedCanvas(false)
+        }
         panel.ignoresMouseEvents = true
     }
 }

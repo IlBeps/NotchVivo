@@ -84,7 +84,7 @@ final class NotchModel: ObservableObject {
     enum Mode: Equatable { case idle, music, peek, lyrics, power, notice, expanded }
     enum Banner: Equatable { case plugged, unplugged }
     /// Le schermate del notch aperto.
-    enum Page: String { case spotify, timer, clipboard }
+    enum Page: String { case spotify, timer, clipboard, shelf }
 
     /// Tutto ciò che cambia la forma del notch: quando varia, si anima.
     struct Layout: Equatable {
@@ -113,14 +113,30 @@ final class NotchModel: ObservableObject {
         if isOn(.spotify) { list.append(.spotify) }
         if isOn(.timer) { list.append(.timer) }
         if isOn(.clipboard) { list.append(.clipboard) }
+        if isOn(.shelf) { list.append(.shelf) }
         return list
     }
-    var currentPage: Page { pages.contains(page) ? page : (pages.first ?? .spotify) }
+    /// Mentre porti un file si apre quella dei file, senza cambiare la tua scelta.
+    @Published var temporaryPage: Page?
+    var currentPage: Page {
+        if let temporaryPage, pages.contains(temporaryPage) { return temporaryPage }
+        return pages.contains(page) ? page : (pages.first ?? .spotify)
+    }
+
+    // File appoggiati nel notch
+    @Published var shelf: [ShelfItem] = []
+    @Published var dropTargeted = false
+    var onShelfRemove: (ShelfItem) -> Void = { _ in }
 
     // Impulso della batteria
     @Published private(set) var glowing = false
     @Published private(set) var glowColor = Color.white
+    /// L'alone esiste solo durante l'impulso, così non pesa per il resto del tempo.
+    @Published private(set) var glowMounted = false
     private var glowToken = 0
+
+    /// Menu ✨ aperto: le animazioni continue si fermano per lasciarlo scorrere fluido.
+    @Published var menuOpen = false
 
     // Musica
     @Published var track: Track? {
@@ -177,7 +193,8 @@ final class NotchModel: ObservableObject {
     /// Ultimo avviso mostrato: resta visibile mentre il notch si richiude.
     private(set) var shownNotice: Notice?
     private var noticeQueue: [Notice] = []
-    private var noticeExpired = false
+    /// Hai cliccato un avviso: il notch resta chiuso finché non esci col mouse.
+    @Published private var heldClosed = false
     private var noticeToken = 0
     @Published private(set) var countdown: Countdown?
     private var countdownCheck: Timer?
@@ -206,7 +223,7 @@ final class NotchModel: ObservableObject {
 
     var mode: Mode {
         if notice != nil { return .notice }
-        if hovering && !pages.isEmpty { return .expanded }
+        if hovering && !heldClosed && !pages.isEmpty { return .expanded }
         if banner != nil { return .power }
         guard track != nil, !musicResting || isPlaying else { return .idle }
         if peeking { return .peek }
@@ -237,6 +254,7 @@ final class NotchModel: ObservableObject {
     static let gap: CGFloat = 12
     static let clipHeight: CGFloat = 34
     static let clipGap: CGFloat = 6
+    static let shelfHeight: CGFloat = 84
     static let sensorRowHeight: CGFloat = 16
 
     /// Spazio in più, ai lati, per i puntini di webcam e microfono.
@@ -264,12 +282,16 @@ final class NotchModel: ObservableObject {
             case .clipboard:
                 let rows = CGFloat(clipsBlocked ? 1 : max(clips.count, 1))
                 content = rows * Self.clipHeight + (rows - 1) * Self.clipGap
+            case .shelf:
+                content = Self.shelfHeight
             case .spotify:
                 content = track == nil ? Self.emptyHeight : Self.trackHeight
                 if track != nil && lyricsOn { content += Self.gap + Self.lyricHeight }
             }
             if sensors.active { content += Self.gap + Self.sensorRowHeight }
-            size = CGSize(width: max(w + 240, 425), height: h + 8 + content + 16)
+            // Con quattro linguette serve più spazio accanto al notch.
+            let width = pages.count > 3 ? max(w + 300, 485) : max(w + 240, 425)
+            size = CGSize(width: width, height: h + 8 + content + 16)
         }
         // Il bordo del timer o del brano deve stare appena fuori dal notch fisico, o non si vedrebbe.
         if hasBorder && (mode == .idle || mode == .music || mode == .power) {
@@ -316,17 +338,29 @@ final class NotchModel: ObservableObject {
         glowToken += 1
         let token = glowToken
         glowColor = color
-        glowing = true
-        onMain(after: 0.75) { [weak self] in
+        glowMounted = true
+        // Un istante dopo, o comparirebbe di colpo invece di accendersi.
+        onMain(after: 0.03) { [weak self] in
+            guard let self, self.glowToken == token else { return }
+            self.glowing = true
+        }
+        onMain(after: 0.78) { [weak self] in
             guard let self, self.glowToken == token else { return }
             self.glowing = false
+        }
+        onMain(after: 1.7) { [weak self] in
+            guard let self, self.glowToken == token else { return }
+            self.glowMounted = false
         }
     }
 
     func hoverEnded() {
         hovering = false
+        heldClosed = false
+        temporaryPage = nil
+        dropTargeted = false
         scheduleRest()
-        if noticeExpired { dismissNotice() }
+        if notice != nil { dismissNotice() }
     }
 
     // MARK: Musica
@@ -397,19 +431,23 @@ final class NotchModel: ObservableObject {
         guard notice == nil else { noticeQueue.append(new); return }
         shownNotice = new
         notice = new
-        noticeExpired = false
         noticeToken += 1
         let token = noticeToken
         onMain(after: 9) { [weak self] in
             guard let self, self.noticeToken == token, self.notice != nil else { return }
-            // Se ci sei sopra col mouse resta aperto finché non esci.
-            if self.hovering { self.noticeExpired = true } else { self.dismissNotice() }
+            // Se ci sei sopra col mouse resta aperto: si chiude quando esci.
+            if !self.hovering { self.dismissNotice() }
         }
+    }
+
+    /// Chiude l'avviso dopo un clic, senza aprire la scheda che ci sta sotto.
+    func noticeClicked() {
+        heldClosed = hovering
+        dismissNotice()
     }
 
     func dismissNotice() {
         notice = nil
-        noticeExpired = false
         guard !noticeQueue.isEmpty else { return }
         let next = noticeQueue.removeFirst()
         onMain(after: 0.6) { [weak self] in self?.show(next) }

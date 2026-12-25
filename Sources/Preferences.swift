@@ -8,7 +8,7 @@ final class Preferences: ObservableObject {
 
     enum Feature: String, CaseIterable, Identifiable {
         case spotify, songTitle, songBorder, lyrics, like, musicRest
-        case timer, clipboard
+        case timer, clipboard, shelf
         case calendar, downloads, sensors
         case chargeWave, chargeBanner, chargeOnLock, batteryPulse
         case darkness, haptic
@@ -25,6 +25,7 @@ final class Preferences: ObservableObject {
             case .musicRest: return "Restringi quando la musica è ferma"
             case .timer: return "Timer"
             case .clipboard: return "Ultime copie"
+            case .shelf: return "File nel notch"
             case .calendar: return "Avvisi del calendario"
             case .downloads: return "Download"
             case .sensors: return "Webcam e microfono"
@@ -47,6 +48,7 @@ final class Preferences: ObservableObject {
             case .musicRest: return "In pausa il notch torna piccolo; si riapre appena riparte"
             case .timer: return "La schermata del conto alla rovescia"
             case .clipboard: return "Le ultime 3 cose copiate"
+            case .shelf: return "Trascini un file sul notch e lo riprendi dopo"
             case .calendar: return "Il notch si apre quando scatta un avviso"
             case .downloads: return "Bordino azzurro e avviso alla fine"
             case .sensors: return "Puntino verde e puntino giallo"
@@ -68,7 +70,7 @@ final class Preferences: ObservableObject {
 
     static let groups: [Category] = [
         Category(title: "Musica", features: [.spotify, .songTitle, .songBorder, .lyrics, .like, .musicRest]),
-        Category(title: "Schermate", features: [.timer, .clipboard]),
+        Category(title: "Schermate", features: [.timer, .clipboard, .shelf]),
         Category(title: "Avvisi", features: [.calendar, .downloads, .sensors]),
         Category(title: "Batteria", features: [.chargeWave, .chargeBanner, .chargeOnLock, .batteryPulse]),
         Category(title: "Effetti", features: [.darkness, .haptic])

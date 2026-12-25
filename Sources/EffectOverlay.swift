@@ -147,6 +147,12 @@ final class EffectOverlay: NSObject, MTKViewDelegate {
         isArmed = false
     }
 
+    /// Prepara la grafica all'avvio, così il primo effetto non parte a scatti.
+    func prepare() {
+        _ = commands
+        _ = pipeline
+    }
+
     private func fireHit() {
         let action = onHit
         onHit = nil

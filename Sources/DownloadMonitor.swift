@@ -94,7 +94,7 @@ final class DownloadMonitor {
 
     static func notice(file: String?) -> Notice {
         Notice(symbol: "arrow.down.circle.fill", title: file ?? "Download completato",
-               subtitle: file == nil ? "Clicca per aprire la cartella Download" : "Download completato",
+               subtitle: file == nil ? "Clicca per aprire la cartella" : "Scaricato · clicca per aprire la cartella",
                detail: nil, color: downloadColor, action: .downloads)
     }
 }
