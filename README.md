@@ -21,7 +21,7 @@ Ogni funzione si accende e si spegne da ✨ → **Personalizza**.
 ## Installazione
 
 ```
-git clone https://github.com/TUO-NOME/NotchVivo.git
+git clone https://github.com/IlBeps/NotchVivo.git
 zsh NotchVivo/installa.sh
 ```
 
