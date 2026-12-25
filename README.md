@@ -91,4 +91,8 @@ Serve Spotify Premium. Ognuno crea la propria app gratuita su [developer.spotify
 - Testi: [LRCLIB](https://lrclib.net)
 - L'idea per la finestra sopra il blocco viene da [SkyLightWindow](https://github.com/Lakr233/SkyLightWindow)
 
+## Licenza
+
+[MIT](LICENSE): puoi usare, modificare e ridistribuire il codice, mantenendo la nota di copyright.
+
 Progetto indipendente, non affiliato a Spotify o Apple.
