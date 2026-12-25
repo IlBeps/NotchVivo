@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>NotchVivo</string>
+    <key>CFBundleExecutable</key><string>NotchVivo</string>
+    <key>CFBundleIdentifier</key><string>it.notchvivo.app</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.3</string>
+    <key>CFBundleVersion</key><string>4</string>
+    <key>LSMinimumSystemVersion</key><string>14.2</string>
+    <key>LSUIElement</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Serve per leggere il brano in riproduzione su Spotify e usare play, pausa e salta.</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>Serve per muovere i puntini a ritmo della musica di Spotify. L'audio non viene registrato.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>Serve per aprire il notch quando scatta un avviso di un tuo evento.</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>Serve per seguire l'avanzamento dei download.</string>
+</dict>
+</plist>
