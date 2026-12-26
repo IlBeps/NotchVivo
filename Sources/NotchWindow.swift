@@ -98,9 +98,9 @@ final class NotchWindowController {
         host.safeAreaRegions = []
         host.sizingOptions = []
         let container = DropContainer(frame: NSRect(origin: .zero, size: Self.restingCanvas))
-        host.frame = container.bounds
-        host.autoresizingMask = [.width, .height]
-        container.addSubview(host)
+        // Cambia solo quanto ne mostra la finestra: se il contenuto si ridimensionasse con lei,
+        // in apertura il notch partirebbe di lato.
+        container.pin(host, size: Self.canvas)
         panel.contentView = container
         reposition()
         panel.orderFrontRegardless()

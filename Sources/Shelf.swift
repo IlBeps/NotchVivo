@@ -181,6 +181,26 @@ final class DropContainer: NSView {
 
     required init?(coder: NSCoder) { fatalError("non usato") }
 
+    private var pinned: NSView?
+
+    /// Il contenuto tiene sempre la stessa misura, in alto al centro, qualunque sia quella della finestra.
+    func pin(_ view: NSView, size: CGSize) {
+        view.autoresizingMask = []
+        view.setFrameSize(size)
+        addSubview(view)
+        pinned = view
+        centerPinned()
+    }
+
+    // A mano: con i margini automatici, un contenuto più largo della finestra finisce di lato.
+    override func resizeSubviews(withOldSize oldSize: NSSize) { centerPinned() }
+
+    private func centerPinned() {
+        guard let pinned else { return }
+        pinned.setFrameOrigin(NSPoint(x: bounds.midX - pinned.frame.width / 2,
+                                      y: bounds.maxY - pinned.frame.height))
+    }
+
     private func target(_ on: Bool) {
         guard targeted != on else { return }
         targeted = on

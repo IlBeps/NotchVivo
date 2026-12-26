@@ -110,12 +110,6 @@ struct NotchView: View {
     let levels: LevelStore
 
     private var expanded: Bool { model.mode == .expanded }
-    private var opening: Bool {
-        switch model.mode {
-        case .expanded, .power, .peek, .notice: return true
-        default: return false
-        }
-    }
     private var showsMusic: Bool {
         guard model.track != nil else { return false }
         switch model.mode {
@@ -126,12 +120,10 @@ struct NotchView: View {
     }
     private var fullWidth: CGFloat { model.bodySize.width + model.topRadius * 2 }
 
-    /// Si apre con un filo di elasticità, ma si richiude senza mai rimbalzare:
+    /// Si apre e si richiude con la stessa curva, senza mai rimbalzare:
     /// altrimenti si nota lo stacco tra il notch vero e quello disegnato.
     private var motion: Animation {
-        if model.gulp { return .easeOut(duration: 0.16) }
-        return opening ? .spring(response: 0.42, dampingFraction: 0.82)
-                       : .spring(response: 0.52, dampingFraction: 1.0)
+        model.gulp ? .easeOut(duration: 0.16) : .spring(response: 0.52, dampingFraction: 1.0)
     }
 
     var body: some View {
@@ -156,9 +148,11 @@ struct NotchView: View {
                     NotchShape(topRadius: top, bottomRadius: model.bottomRadius)
                         .fill(Color.black)
                         .shadow(color: .black.opacity(0.45), radius: 14, y: 6)
-                        // In chiusura sparisce subito: svanendo piano resterebbe grande
-                        // dietro al notch che si restringe, come un alone grigio.
-                        .transition(.asymmetric(insertion: .opacity, removal: .identity))
+                        // Questa sagoma nasce già grande: compare solo a notch aperto e in chiusura
+                        // sparisce subito, o si vedrebbe come un alone grigio dietro al notch che si muove.
+                        .transition(.asymmetric(
+                            insertion: .opacity.animation(.easeOut(duration: 0.25).delay(0.6)),
+                            removal: .identity))
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
